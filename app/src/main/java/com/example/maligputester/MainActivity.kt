@@ -28,21 +28,29 @@ class MainActivity : Activity() {
         }
 
         val intro = TextView(this).apply {
-            text = "এই অ্যাপ Android-এর নিজস্ব Vulkan Loader দিয়ে ফোনের GPU শনাক্ত করবে।"
+            text = "Android Vulkan Loader দিয়ে GPU শনাক্ত ও Compute পরীক্ষা করুন।"
             textSize = 16f
             setPadding(0, 18, 0, 20)
         }
 
-        val button = Button(this).apply {
-            text = "GPU পরীক্ষা শুরু করুন"
+        val detectButton = Button(this).apply {
+            text = "GPU শনাক্ত করুন"
             setOnClickListener {
                 resultView.text = "পরীক্ষা চলছে..."
                 resultView.text = NativeVulkan.getGpuInfo()
             }
         }
 
+        val computeButton = Button(this).apply {
+            text = "Vulkan Compute Test চালান"
+            setOnClickListener {
+                resultView.text = "GPU compute পরীক্ষা চলছে..."
+                resultView.text = NativeVulkan.runComputeTest()
+            }
+        }
+
         resultView = TextView(this).apply {
-            text = "পরীক্ষা শুরু করতে উপরের বোতামে চাপ দিন।"
+            text = "পরীক্ষা শুরু করতে একটি বোতামে চাপ দিন।"
             textSize = 15f
             setPadding(0, 22, 0, 10)
             typeface = Typeface.MONOSPACE
@@ -50,7 +58,8 @@ class MainActivity : Activity() {
 
         root.addView(title)
         root.addView(intro)
-        root.addView(button)
+        root.addView(detectButton)
+        root.addView(computeButton)
         root.addView(resultView)
 
         val scroll = ScrollView(this)
@@ -65,4 +74,5 @@ object NativeVulkan {
     }
 
     external fun getGpuInfo(): String
+    external fun runComputeTest(): String
 }

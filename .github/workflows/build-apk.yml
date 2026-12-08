@@ -23,9 +23,17 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android SDK and NDK
+      - name: Install Android SDK, NDK and shader compiler
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools xxd
+
+      - name: Compile Vulkan compute shader
+        run: |
+          mkdir -p app/src/main/cpp/generated
+          glslangValidator -V app/src/main/shaders/compute.comp -o /tmp/compute.spv
+          xxd -i -n compute_spv /tmp/compute.spv > app/src/main/cpp/generated/compute_spv.h
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -38,6 +46,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Mali-GPU-Tester-debug
+          name: Mali-GPU-Tester-compute-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
